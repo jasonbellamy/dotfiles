@@ -98,7 +98,14 @@ fi
 echo
 echo "Installing herdr"
 if [ -x "$HOME/.local/bin/herdr" ] || command -v herdr >/dev/null 2>&1; then
-  echo "  ok      herdr (update with: herdr update)"
+  # herdr update refuses to run inside a session; strip HERDR_ENV so
+  # re-running install.sh from a pane still upgrades the binary.
+  if env -u HERDR_ENV herdr update; then
+    echo "  ok      herdr"
+  else
+    echo "  FAILED  herdr update — check network, then re-run ./install.sh"
+    FAILED=1
+  fi
 elif curl -fsSL https://herdr.dev/install.sh | sh; then
   echo "  install herdr"
 else
@@ -107,11 +114,31 @@ else
 fi
 
 echo
+echo "Installing terminal-browser"
+if command -v terminal-browser >/dev/null 2>&1; then
+  if terminal-browser upgrade; then
+    echo "  ok      terminal-browser"
+  else
+    echo "  FAILED  terminal-browser upgrade — check network, then re-run ./install.sh"
+    FAILED=1
+  fi
+elif curl -fsSL https://terminal-browser.sh/install | bash; then
+  echo "  install terminal-browser"
+else
+  echo "  FAILED  terminal-browser install — check network, then re-run ./install.sh"
+  FAILED=1
+fi
+
+echo
 echo "Installing herdr plugins"
 if ! command -v herdr >/dev/null 2>&1; then
-  echo "  skip    herdr not on PATH"
+  echo "  skip    herdr plugin — herdr not on PATH"
 elif herdr plugin install --yes zenbu-labs/terminal-browser/herdr-plugin; then
-  echo "  ok      terminal-browser"
+  echo "  ok      terminal-browser plugin"
+  # herdr 0.9.4+; ignore on older clients if update somehow didn't apply.
+  if herdr plugin update --yes >/dev/null 2>&1; then
+    echo "  ok      herdr plugins"
+  fi
 else
   echo "  FAILED  herdr plugin install — check network, then re-run ./install.sh"
   FAILED=1
