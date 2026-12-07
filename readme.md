@@ -32,14 +32,23 @@ curl -fsSL https://hunk.dev/install.sh | sh -s -- --no-modify-path
 `--no-modify-path` stops the installer editing `.zshrc` and `.profile`, which are tracked here. `.zprofile` already puts `~/.hunk/bin` on your PATH. Update with `hunk update`.
 
 ## herdr
-[herdr](https://herdr.dev) is installed by `install.sh` into `~/.local/bin`, along with the terminal-browser plugin. To install by hand:
+[herdr](https://herdr.dev) is installed by `install.sh` into `~/.local/bin`, along with the terminal-browser plugin. Re-running `install.sh` upgrades it. To install by hand:
 
 ```
 curl -fsSL https://herdr.dev/install.sh | sh
 herdr plugin install --yes zenbu-labs/terminal-browser/herdr-plugin
 ```
 
-Update with `herdr update`.
+Update with `herdr update`. A running herdr server keeps the old binary until it is restarted.
+
+## terminal-browser
+[terminal-browser](https://github.com/zenbu-labs/terminal-browser) is installed by `install.sh` into `~/.local/bin`. Re-running `install.sh` upgrades it. To install by hand:
+
+```
+curl -fsSL https://terminal-browser.sh/install | bash
+```
+
+Update with `terminal-browser upgrade`. The installer does not edit shell rc files; it only prints PATH instructions when `~/.local/bin` is missing.
 
 ## Cursor CLI
 The [Cursor CLI](https://cursor.com/docs/cli/overview) is installed by `install.sh` into `~/.local/bin`. To install by hand:
@@ -60,7 +69,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 Update by deleting `~/.local/bin/ink` and re-running `install.sh`.
 
-herdr, Cursor, Claude Code and ink all live in `~/.local/bin`. `.zprofile` and `.zshrc` put that directory on PATH; do not append it from their installers. `install.sh` also exports it for the current run.
+herdr, terminal-browser, Cursor, Claude Code and ink all live in `~/.local/bin`. `.zprofile` and `.zshrc` put that directory on PATH; do not append it from their installers. `install.sh` also exports it for the current run.
 
 ## Agent configs
 Agent skills, agents and plugins for Claude Code and Cursor live in a separate private repo, `agent-configs`, which also links the skills that ship with herdr, terminal-browser and hunk. Set it up once, after this repo:
